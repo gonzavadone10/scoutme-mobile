@@ -1,3 +1,4 @@
+import {usePlayers} from '../../lib/scout';
 import { router } from "expo-router";
 import { useState } from "react";
 import {
@@ -9,109 +10,19 @@ import {
   View,
 } from "react-native";
 
-const jugadores = [
-  {
-    id: 1,
-    nombre: "Matías Romero",
-    posicion: "Extremo derecho",
-    club: "Club Atlético Norte",
-    validado: true,
-    goles: 12,
-    asistencias: 7,
-    partidos: 18,
-  },
-  {
-    id: 2,
-    nombre: "Franco Pérez",
-    posicion: "Volante central",
-    club: "Deportivo Sur",
-    validado: true,
-    goles: 4,
-    asistencias: 11,
-    partidos: 20,
-  },
-  {
-    id: 3,
-    nombre: "Lucas Torres",
-    posicion: "Defensor central",
-    club: "Atlético Oeste",
-    validado: false,
-    goles: 2,
-    asistencias: 1,
-    partidos: 21,
-  },
-  {
-    id: 4,
-    nombre: "Tomás Aguirre",
-    posicion: "Delantero centro",
-    club: "Barrio Norte FC",
-    validado: true,
-    goles: 18,
-    asistencias: 3,
-    partidos: 19,
-  },
-  {
-    id: 5,
-    nombre: "Nicolás Silva",
-    posicion: "Lateral izquierdo",
-    club: "Juventud Sur",
-    validado: false,
-    goles: 1,
-    asistencias: 6,
-    partidos: 16,
-  },
-  {
-    id: 6,
-    nombre: "Bruno Medina",
-    posicion: "Arquero",
-    club: "San Martín FC",
-    validado: true,
-    goles: 0,
-    asistencias: 0,
-    partidos: 22,
-  },
-  {
-    id: 7,
-    nombre: "Santiago López",
-    posicion: "Enganche",
-    club: "Estrella del Sur",
-    validado: true,
-    goles: 9,
-    asistencias: 10,
-    partidos: 18,
-  },
-  {
-    id: 8,
-    nombre: "Agustín Herrera",
-    posicion: "Lateral derecho",
-    club: "Defensores Unidos",
-    validado: false,
-    goles: 1,
-    asistencias: 5,
-    partidos: 17,
-  },
-  {
-    id: 9,
-    nombre: "Joaquín Morales",
-    posicion: "Delantero centro",
-    club: "Atlético Barrio Sur",
-    validado: true,
-    goles: 15,
-    asistencias: 4,
-    partidos: 20,
-  },
-];
+
 
 export default function JugadoresScreen() {
+ const {players:jugadores,loading,error}=usePlayers();
   const [search, setSearch] = useState("");
   const [showValidated, setShowValidated] = useState(false);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.kicker}>Scouting digital</Text>
-      <Text style={styles.title}>Jugadores</Text>
+      <Text style={styles.title}>Jugadores</Text><Text style={styles.subtitle}>{loading?"Cargando...":error||(!jugadores.length?"No hay jugadores":"")}</Text>
       <Text style={styles.subtitle}>
-        Explorá perfiles deportivos con estadísticas, club y estado de validación.
+        Explorá perfiles deportivos con estadísticas, club y tipo de perfil.
       </Text>
 
       <TextInput
@@ -141,7 +52,7 @@ export default function JugadoresScreen() {
           ]}
           onPress={() => setShowValidated(true)}
         >
-          <Text style={styles.filterText}>Validados</Text>
+          <Text style={styles.filterText}>No demo</Text>
         </TouchableOpacity>
 
       </View>
@@ -158,7 +69,7 @@ export default function JugadoresScreen() {
           jugador.nombre.toLowerCase().includes(search.toLowerCase())
         )
         .filter((jugador) =>
-          showValidated ? jugador.validado : true
+          showValidated ? !jugador.demo : true
         )
         .map((jugador) => (
           <View key={jugador.id} style={styles.card}>
@@ -168,8 +79,8 @@ export default function JugadoresScreen() {
                 <Text style={styles.position}>{jugador.posicion}</Text>
               </View>
 
-              <Text style={jugador.validado ? styles.badgeOk : styles.badgePending}>
-                {jugador.validado ? "✓ Validado" : "Pendiente"}
+              <Text style={!jugador.demo ? styles.badgeOk : styles.badgePending}>
+                {!jugador.demo ? "Perfil registrado" : "Demostración"}
               </Text>
             </View>
 

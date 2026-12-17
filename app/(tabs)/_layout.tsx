@@ -13,13 +13,13 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+        tabBarActiveTintColor: "#FFFFFF",
         headerShown: false,
         tabBarButton: HapticTab,
 
         tabBarStyle: {
-          backgroundColor: "#111111",
-          borderTopColor: "#111111",
+          backgroundColor: "#0D3B73",
+          borderTopColor: "#0D3B73",
           height: Platform.OS === "android" ? 108 : 75,
           paddingTop: 8,
           paddingBottom: Platform.OS === "android" ? 32 : 12,

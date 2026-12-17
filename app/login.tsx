@@ -1,0 +1,4 @@
+import React,{useState} from 'react';import {Text} from 'react-native';import {router} from 'expo-router';import {api,useAuth} from '../lib/scout';import {Page,Field,Button,S} from '../lib/ui';
+export default function Screen(){const {login}=useAuth();const [email,E]=useState(''),[password,P]=useState(''),[nombre,N]=useState(''),[role,R]=useState('Jugador'),[error,X]=useState(''),[busy,B]=useState(false);
+async function submit(){B(true);X('');try{await login(email,password);router.replace('/')}catch(e){X(e instanceof Error?e.message:'Error de conexión')}finally{B(false)}}
+return <Page><Text style={S.title}>Iniciar sesión</Text><Field label="Email" value={email} set={E}/><Field label="Contraseña" value={password} set={P} secret/><Text style={S.error}>{error}</Text><Button title={busy?'Procesando...':'Iniciar sesión'} onPress={submit} disabled={busy}/><Button title="Crear cuenta" onPress={()=>router.replace('/register')}/></Page>}

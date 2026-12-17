@@ -1,115 +1,17 @@
+import {usePlayers} from '../lib/scout';
 import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-const jugadores = [
-  {
-    id: 1,
-    nombre: "Matías Romero",
-    posicion: "Extremo derecho",
-    club: "Club Atlético Norte",
-    validado: true,
-    goles: 12,
-    asistencias: 7,
-    partidos: 18,
-    minutos: 840,
-  },
-  {
-    id: 2,
-    nombre: "Franco Pérez",
-    posicion: "Volante central",
-    club: "Deportivo Sur",
-    validado: true,
-    goles: 4,
-    asistencias: 11,
-    partidos: 20,
-    minutos: 1020,
-  },
-  {
-    id: 3,
-    nombre: "Lucas Torres",
-    posicion: "Defensor central",
-    club: "Atlético Oeste",
-    validado: false,
-    goles: 2,
-    asistencias: 1,
-    partidos: 21,
-    minutos: 1150,
-  },
-  {
-    id: 4,
-    nombre: "Tomás Aguirre",
-    posicion: "Delantero centro",
-    club: "Barrio Norte FC",
-    validado: true,
-    goles: 18,
-    asistencias: 3,
-    partidos: 19,
-    minutos: 970,
-  },
-  {
-    id: 5,
-    nombre: "Nicolás Silva",
-    posicion: "Lateral izquierdo",
-    club: "Juventud Sur",
-    validado: false,
-    goles: 1,
-    asistencias: 6,
-    partidos: 16,
-    minutos: 760,
-  },
-  {
-    id: 6,
-    nombre: "Bruno Medina",
-    posicion: "Arquero",
-    club: "San Martín FC",
-    validado: true,
-    goles: 0,
-    asistencias: 0,
-    partidos: 22,
-    minutos: 1200,
-  },
-  {
-    id: 7,
-    nombre: "Santiago López",
-    posicion: "Enganche",
-    club: "Estrella del Sur",
-    validado: true,
-    goles: 9,
-    asistencias: 10,
-    partidos: 18,
-    minutos: 930,
-  },
-  {
-    id: 8,
-    nombre: "Agustín Herrera",
-    posicion: "Lateral derecho",
-    club: "Defensores Unidos",
-    validado: false,
-    goles: 1,
-    asistencias: 5,
-    partidos: 17,
-    minutos: 880,
-  },
-  {
-    id: 9,
-    nombre: "Joaquín Morales",
-    posicion: "Delantero centro",
-    club: "Atlético Barrio Sur",
-    validado: true,
-    goles: 15,
-    asistencias: 4,
-    partidos: 20,
-    minutos: 1010,
-  },
-];
+
 
 export default function CompareScreen() {
+ const {players:jugadores,loading,error}=usePlayers();
   const [player1Index, setPlayer1Index] = useState(0);
   const [player2Index, setPlayer2Index] = useState(8);
 
-  const player1 = jugadores[player1Index];
-  const player2 = jugadores[player2Index];
+  const player1 = jugadores[player1Index % Math.max(1,jugadores.length)];
+  const player2 = jugadores[player2Index % Math.max(1,jugadores.length)];
 
   const nextPlayer1 = () => {
     setPlayer1Index((prev) => (prev + 1) % jugadores.length);
@@ -119,6 +21,7 @@ export default function CompareScreen() {
     setPlayer2Index((prev) => (prev + 1) % jugadores.length);
   };
 
+  if(loading||error||jugadores.length<2||!player1||!player2)return <View style={styles.container}><Text style={styles.title}>{loading?'Cargando...':error||'Se necesitan dos jugadores'}</Text></View>;
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <TouchableOpacity style={styles.backButton} onPress={() => router.replace("/jugadores")}>
@@ -145,8 +48,8 @@ export default function CompareScreen() {
 
       <View style={styles.profileCards}>
         <View style={styles.profileCard}>
-          <Text style={player1.validado ? styles.validated : styles.pending}>
-            {player1.validado ? "✓ Validado" : "Pendiente"}
+          <Text style={!player1.demo ? styles.validated : styles.pending}>
+            {!player1.demo ? "Perfil registrado" : "Demostración"}
           </Text>
           <Text style={styles.profileName}>{player1.nombre}</Text>
           <Text style={styles.profileText}>{player1.posicion}</Text>
@@ -154,8 +57,8 @@ export default function CompareScreen() {
         </View>
 
         <View style={styles.profileCard}>
-          <Text style={player2.validado ? styles.validated : styles.pending}>
-            {player2.validado ? "✓ Validado" : "Pendiente"}
+          <Text style={!player2.demo ? styles.validated : styles.pending}>
+            {!player2.demo ? "Perfil registrado" : "Demostración"}
           </Text>
           <Text style={styles.profileName}>{player2.nombre}</Text>
           <Text style={styles.profileText}>{player2.posicion}</Text>

@@ -1,51 +1,19 @@
+import {usePlayers} from '../lib/scout';
 import { router, useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 
 export default function PlayerProfile() {
+ const {players:jugadores,loading,error}=usePlayers();
   const params = useLocalSearchParams();
 
   const selectedId = Array.isArray(params.id)
     ? params.id[0]
     : params.id;
 
-  const jugadores = [
-    {
-      id: "1",
-      nombre: "Matías Romero",
-      posicion: "Extremo derecho",
-      club: "Club Atlético Norte",
-      pie: "Derecho",
-      goles: 12,
-      asistencias: 7,
-      partidos: 18,
-      minutos: 840,
-    },
-    {
-      id: "2",
-      nombre: "Franco Pérez",
-      posicion: "Volante central",
-      club: "Deportivo Sur",
-      pie: "Derecho",
-      goles: 4,
-      asistencias: 11,
-      partidos: 20,
-      minutos: 1020,
-    },
-    {
-      id: "3",
-      nombre: "Joaquín Morales",
-      posicion: "Delantero centro",
-      club: "Atlético Barrio Sur",
-      pie: "Izquierdo",
-      goles: 15,
-      asistencias: 4,
-      partidos: 20,
-      minutos: 1010,
-    },
-  ];
+  
 
-  const jugador = jugadores.find((j) => j.id === String(selectedId));
+  const jugador = jugadores.find((j) => String(j.id) === String(selectedId));
 
   console.log("ID recibido:", selectedId);
   console.log("Jugador encontrado:", jugador?.nombre);
@@ -53,7 +21,7 @@ export default function PlayerProfile() {
   if (!jugador) {
     return (
       <View style={styles.container}>
-        <Text style={styles.name}>Jugador no encontrado</Text>
+        <Text style={styles.name}>{loading?"Cargando...":error||"Jugador no encontrado"}</Text>
       </View>
     );
   }
@@ -69,7 +37,7 @@ export default function PlayerProfile() {
       <Text style={styles.name}>{jugador.nombre}</Text>
 
       <View style={styles.badge}>
-        <Text style={styles.badgeText}>✓ Validado</Text>
+        <Text style={styles.badgeText}>{jugador.demo ? "Demostración" : "Perfil registrado"}</Text>
       </View>
 
       <View style={styles.card}>

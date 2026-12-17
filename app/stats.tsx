@@ -1,192 +1,134 @@
+import React, { useState } from "react";
+import { Text } from "react-native";
 import { router } from "expo-router";
-import { useState } from "react";
-import {
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { api, useAuth } from "../lib/scout";
+import { Page, Field, Button, S } from "../lib/ui";
 
-export default function StatsScreen() {
-  const [rival, setRival] = useState("");
-  const [goles, setGoles] = useState("");
-  const [asistencias, setAsistencias] = useState("");
-  const [minutos, setMinutos] = useState("");
+const fields = [
+  { key: "rival", label: "Rival", numeric: false },
+  { key: "goles", label: "Goles", numeric: true },
+  { key: "asistencias", label: "Asistencias", numeric: true },
+  { key: "minutos", label: "Minutos", numeric: true },
+  { key: "tarjetas", label: "Tarjetas", numeric: false },
+  { key: "fecha", label: "Fecha (AAAA-MM-DD)", numeric: false },
+];
 
-  const guardarEstadistica = () => {
-    Alert.alert(
-      "Estadística guardada",
-      "Los datos fueron registrados correctamente en el perfil del jugador."
+export default function Screen() {
+  const { session, ready, request } = useAuth();
+
+  const [f, F] = useState<Record<string, string>>({});
+  const [busy, B] = useState(false);
+  const [error, E] = useState("");
+  const [ok, O] = useState("");
+
+  async function save() {
+    B(true);
+    E("");
+    O("");
+
+    try {
+      if (!session) return;
+
+      const p = await api(
+        "/perfiles/" + session.user.id
+      );
+
+      const n = (k: string) => {
+        const v = Number(f[k] || 0);
+
+        if (!Number.isSafeInteger(v) || v < 0) {
+          throw new Error("Revisá el campo " + k);
+        }
+
+        return v;
+      };
+
+      if (!f.rival?.trim()) {
+        throw new Error("Ingresá el rival");
+      }
+
+      await request("/estadisticas", "POST", {
+        perfilId: p.id,
+        rival: f.rival,
+        partidos: 1,
+        goles: n("goles"),
+        asistencias: n("asistencias"),
+        minutos: n("minutos"),
+        tarjetas: f.tarjetas || null,
+        fecha: f.fecha || null,
+      });
+
+      F({});
+      O("Estadística guardada correctamente");
+    } catch (e) {
+      E(e instanceof Error ? e.message : "Error");
+    } finally {
+      B(false);
+    }
+  }
+
+  if (!ready) {
+    return (
+      <Page>
+        <Text style={S.text}>Cargando...</Text>
+      </Page>
     );
+  }
 
-    setRival("");
-    setGoles("");
-    setAsistencias("");
-    setMinutos("");
-  };
+  if (!session) {
+    return (
+      <Page>
+        <Button
+          title="Iniciar sesión"
+          onPress={() => router.push("/login")}
+        />
+      </Page>
+    );
+  }
+
+  if (!["Jugador", "Admin"].includes(session.user.role)) {
+    return (
+      <Page>
+        <Text style={S.text}>
+          No tenés permisos para cargar estadísticas.
+        </Text>
+      </Page>
+    );
+  }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <TouchableOpacity
-        style={styles.backButton}
-        onPress={() => router.replace("/")}
-      >
-        <Text style={styles.backButtonText}>← Volver al inicio</Text>
-      </TouchableOpacity>
-
-      <Text style={styles.kicker}>Perfil deportivo</Text>
-      <Text style={styles.title}>Cargar estadísticas</Text>
-
-      <Text style={styles.subtitle}>
-        Registrá el rendimiento de un partido para mantener actualizado tu perfil.
+    <Page>
+      <Text style={S.title}>
+        Cargar estadísticas
       </Text>
 
-      <View style={styles.formCard}>
-        <TextInput
-          style={styles.input}
-          placeholder="Rival"
-          placeholderTextColor="#94a3b8"
-          value={rival}
-          onChangeText={setRival}
+      {fields.map(({ key, label, numeric }) => (
+        <Field
+          key={key}
+          label={label}
+          value={f[key] || ""}
+          set={(v) =>
+            F((old) => ({ ...old, [key]: v }))
+          }
+          numeric={numeric}
         />
+      ))}
 
-        <TextInput
-          style={styles.input}
-          placeholder="Goles"
-          placeholderTextColor="#94a3b8"
-          keyboardType="numeric"
-          value={goles}
-          onChangeText={setGoles}
-        />
+      {error ? (
+        <Text style={S.error}>{error}</Text>
+      ) : null}
 
-        <TextInput
-          style={styles.input}
-          placeholder="Asistencias"
-          placeholderTextColor="#94a3b8"
-          keyboardType="numeric"
-          value={asistencias}
-          onChangeText={setAsistencias}
-        />
-
-        <TextInput
-          style={styles.input}
-          placeholder="Minutos jugados"
-          placeholderTextColor="#94a3b8"
-          keyboardType="numeric"
-          value={minutos}
-          onChangeText={setMinutos}
-        />
-
-        <TouchableOpacity style={styles.button} onPress={guardarEstadistica}>
-          <Text style={styles.buttonText}>Guardar estadística</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.infoCard}>
-        <Text style={styles.infoTitle}>¿Para qué sirve?</Text>
-        <Text style={styles.infoText}>
-          Estas estadísticas permiten construir un perfil deportivo más completo
-          y facilitan el análisis por parte de entrenadores y scouts.
+      {ok ? (
+        <Text style={{ color: "#86efac", fontSize: 16 }}>
+          {ok}
         </Text>
-      </View>
-    </ScrollView>
+      ) : null}
+
+      <Button
+        title={busy ? "Guardando..." : "Guardar estadística"}
+        onPress={save}
+        disabled={busy}
+      />
+    </Page>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#071a2d",
-  },
-
-  content: {
-    padding: 20,
-    paddingTop: 60,
-    paddingBottom: 110,
-  },
-
-  backButton: {
-    backgroundColor: "#1694ff",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    marginBottom: 20,
-    alignSelf: "flex-start",
-  },
-
-  backButtonText: {
-    color: "#fff",
-    fontWeight: "800",
-  },
-
-  kicker: {
-    color: "rgba(255,255,255,0.65)",
-    textTransform: "uppercase",
-    fontWeight: "800",
-    letterSpacing: 1,
-    marginBottom: 8,
-  },
-
-  title: {
-    color: "#fff",
-    fontSize: 30,
-    fontWeight: "800",
-    marginBottom: 8,
-  },
-
-  subtitle: {
-    color: "rgba(255,255,255,0.78)",
-    lineHeight: 21,
-    marginBottom: 20,
-  },
-
-  formCard: {
-    backgroundColor: "rgba(255,255,255,0.1)",
-    borderRadius: 20,
-    padding: 18,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-  },
-
-  input: {
-    backgroundColor: "rgba(255,255,255,0.12)",
-    color: "#fff",
-    borderRadius: 14,
-    padding: 15,
-    marginBottom: 14,
-  },
-
-  button: {
-    backgroundColor: "#1694ff",
-    borderRadius: 14,
-    padding: 15,
-    alignItems: "center",
-    marginTop: 4,
-  },
-
-  buttonText: {
-    color: "#fff",
-    fontWeight: "800",
-  },
-
-  infoCard: {
-    backgroundColor: "rgba(34,197,94,0.14)",
-    borderRadius: 16,
-    padding: 16,
-  },
-
-  infoTitle: {
-    color: "#86efac",
-    fontWeight: "800",
-    marginBottom: 8,
-  },
-
-  infoText: {
-    color: "rgba(255,255,255,0.8)",
-    lineHeight: 20,
-  },
-});
